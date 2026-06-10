@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TwinStack — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body class="admin-body">
+
+<!-- ADMIN LOGIN GATE -->
+<div id="adminGate" class="admin-gate">
+  <div class="gate-box">
+    <div class="gate-logo"><span class="twin">Twin</span><span class="stack">Stack</span></div>
+    <div class="gate-badge"><i class="fa-solid fa-shield-halved"></i> Admin Panel</div>
+    <h2>Kirish</h2>
+    <p class="muted">Faqat adminlar uchun</p>
+    <div class="form-group" style="margin-top:1.5rem">
+      <label>Email</label>
+      <input type="email" id="gateEmail" placeholder="admin@twinstack.uz">
+    </div>
+    <div class="form-group">
+      <label>Parol</label>
+      <div class="input-with-icon">
+        <input type="password" id="gatePassword" placeholder="Admin paroli">
+        <button type="button" class="toggle-pass" onclick="togglePassword('gatePassword',this)"><i class="fa-solid fa-eye"></i></button>
+      </div>
+    </div>
+    <button class="btn-primary full-width" id="gateLoginBtn" onclick="adminLogin()">
+      <i class="fa-solid fa-shield-halved"></i> Kirish
+    </button>
+    <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Saytga qaytish</a>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-logo">
+      <span class="logo-text"><span class="twin">Twin</span><span class="stack">Stack</span></span>
+      <div class="admin-badge-sm"><i class="fa-solid fa-shield-halved"></i> Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-link active" data-tab="overview">
+        <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="projects">
+        <i class="fa-solid fa-folder-open"></i><span>Loyihalar</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="orders">
+        <i class="fa-solid fa-inbox"></i><span>Buyurtmalar</span>
+        <span class="badge-count" id="newOrdersBadge">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="messages">
+        <i class="fa-solid fa-envelope"></i><span>Xabarlar</span>
+        <span class="badge-count" id="newMsgsBadge">0</span>
+      </a>
+      <a href="#" class="sidebar-link" data-tab="settings">
+        <i class="fa-solid fa-gear"></i><span>Sozlamalar</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="index.html" class="sidebar-link"><i class="fa-solid fa-globe"></i><span>Saytga o'tish</span></a>
+      <button class="sidebar-link logout-btn" onclick="adminLogout()"><i class="fa-solid fa-sign-out-alt"></i><span>Chiqish</span></button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+
+    <!-- TOP BAR -->
+    <header class="admin-topbar">
+      <button class="sidebar-toggle" id="sidebarToggle"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fa-solid fa-moon" id="themeIcon"></i></button>
+        <div class="admin-user">
+          <div class="admin-avatar" id="adminAvatar">A</div>
+          <span id="adminName">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="admin-content">
+
+      <!-- ===== OVERVIEW ===== -->
+      <div class="tab-panel active" id="tab-overview">
+        <h2 class="panel-title">Dashboard</h2>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-card-icon blue"><i class="fa-solid fa-folder-open"></i></div>
+            <div><div class="stat-card-num" id="sc-projects">0</div><div class="stat-card-label">Loyihalar</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon purple"><i class="fa-solid fa-inbox"></i></div>
+            <div><div class="stat-card-num" id="sc-orders">0</div><div class="stat-card-label">Buyurtmalar</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon green"><i class="fa-solid fa-envelope"></i></div>
+            <div><div class="stat-card-num" id="sc-msgs">0</div><div class="stat-card-label">Xabarlar</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-icon orange"><i class="fa-solid fa-clock"></i></div>
+            <div><div class="stat-card-num" id="sc-pending">0</div><div class="stat-card-label">Yangi buyurtmalar</div></div>
+          </div>
+        </div>
+        <div class="overview-grid">
+          <div class="panel-box">
+            <div class="panel-box-header"><h3>So'nggi buyurtmalar</h3><button class="text-btn" onclick="switchTab('orders')">Barchasi <i class="fa-solid fa-arrow-right"></i></button></div>
+            <div id="recentOrders" class="recent-list"></div>
+          </div>
+          <div class="panel-box">
+            <div class="panel-box-header"><h3>So'nggi xabarlar</h3><button class="text-btn" onclick="switchTab('messages')">Barchasi <i class="fa-solid fa-arrow-right"></i></button></div>
+            <div id="recentMsgs" class="recent-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PROJECTS ===== -->
+      <div class="tab-panel" id="tab-projects">
+        <div class="panel-header-row">
+          <h2 class="panel-title">Loyihalar</h2>
+          <button class="btn-primary" onclick="openAddProjectModal()">
+            <i class="fa-solid fa-plus"></i> Loyiha qo'shish
+          </button>
+        </div>
+        <div class="admin-projects-grid" id="adminProjectsGrid"></div>
+      </div>
+
+      <!-- ===== ORDERS ===== -->
+      <div class="tab-panel" id="tab-orders">
+        <div class="panel-header-row">
+          <h2 class="panel-title">Buyurtmalar</h2>
+          <div class="filter-row">
+            <select id="orderFilter" onchange="renderOrders()">
+              <option value="all">Barchasi</option>
+              <option value="new">Yangi</option>
+              <option value="inprogress">Jarayonda</option>
+              <option value="done">Bajarildi</option>
+            </select>
+          </div>
+        </div>
+        <div class="orders-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>#</th><th>Ism</th><th>Telefon</th><th>Xizmat</th><th>Byudjet</th><th>Sana</th><th>Status</th><th>Amal</th></tr></thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== MESSAGES ===== -->
+      <div class="tab-panel" id="tab-messages">
+        <h2 class="panel-title">Xabarlar</h2>
+        <div class="messages-list" id="messagesList"></div>
+      </div>
+
+      <!-- ===== SETTINGS ===== -->
+      <div class="tab-panel" id="tab-settings">
+        <h2 class="panel-title">Sozlamalar</h2>
+        <div class="settings-grid">
+          <div class="panel-box">
+            <h3>Admin ma'lumotlari</h3>
+            <div class="form-group" style="margin-top:1rem"><label>Admin Email</label><input type="email" id="settingsEmail" placeholder="admin@twinstack.uz"></div>
+            <div class="form-group"><label>Yangi parol</label><input type="password" id="settingsPass" placeholder="Yangi parol"></div>
+            <button class="btn-primary" style="margin-top:1rem" onclick="saveSettings()"><i class="fa-solid fa-save"></i> Saqlash</button>
+          </div>
+          <div class="panel-box">
+            <h3>Telegram bot</h3>
+            <p class="muted" style="margin:0.75rem 0;font-size:0.88rem">Yangi buyurtmalar haqida bildirishnoma olish uchun Telegram bot token kiriting.</p>
+            <div class="form-group"><label>Bot Token</label><input type="text" id="botToken" placeholder="1234567890:AABBcc..."></div>
+            <div class="form-group"><label>Chat ID</label><input type="text" id="chatId" placeholder="-100123456789"></div>
+            <button class="btn-primary" style="margin-top:1rem" onclick="saveBotSettings()"><i class="fa-solid fa-save"></i> Saqlash</button>
+          </div>
+          <div class="panel-box">
+            <h3>Ma'lumotlarni tozalash</h3>
+            <p class="muted" style="margin:0.75rem 0;font-size:0.88rem">Barcha buyurtmalar va xabarlarni o'chirish. Bu amalni qaytarib bo'lmaydi.</p>
+            <button class="btn-danger" onclick="clearAllData()"><i class="fa-solid fa-trash"></i> Barchasini tozalash</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /admin-content -->
+  </div><!-- /admin-main -->
+</div><!-- /adminDashboard -->
+
+<!-- ADD / EDIT PROJECT MODAL -->
+<div class="modal-overlay" id="projectFormModal">
+  <div class="modal-box" style="max-width:580px">
+    <button class="modal-close" onclick="closeProjectFormModal()"><i class="fa-solid fa-xmark"></i></button>
+    <h2 id="projFormTitle">Loyiha qo'shish</h2>
+    <div style="display:flex;flex-direction:column;gap:1rem;margin-top:1.25rem">
+      <input type="hidden" id="projEditId">
+      <div class="form-group"><label>Loyiha nomi *</label><input type="text" id="projTitle" placeholder="Loyiha nomi"></div>
+      <div class="form-group"><label>Tavsif *</label><textarea id="projDesc" rows="3" placeholder="Loyiha haqida qisqacha..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Kategoriya</label>
+          <select id="projCategory">
+            <option value="web">Web</option>
+            <option value="mobile">Mobil</option>
+            <option value="design">Dizayn</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Holati</label>
+          <select id="projStatus">
+            <option value="active">Aktiv</option>
+            <option value="draft">Qoralama</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>Texnologiyalar (vergul bilan)</label><input type="text" id="projTech" placeholder="React, Node.js, PostgreSQL"></div>
+      <div class="form-group"><label>Demo URL (ixtiyoriy)</label><input type="url" id="projUrl" placeholder="https://..."></div>
+      <div class="form-group">
+        <label>Loyiha rasmi</label>
+        <label class="file-upload-label">
+          <i class="fa-solid fa-image"></i> Rasm yuklash
+          <input type="file" id="projImage" accept="image/*" onchange="previewProjImg(this)">
+        </label>
+        <div id="projImgPreview"></div>
+      </div>
+      <button class="btn-primary full-width" onclick="saveProject()">
+        <i class="fa-solid fa-save"></i> Saqlash
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal-overlay" id="orderDetailModal">
+  <div class="modal-box" style="max-width:540px">
+    <button class="modal-close" onclick="document.getElementById('orderDetailModal').classList.remove('open')"><i class="fa-solid fa-xmark"></i></button>
+    <div id="orderDetailContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"><i class="fa-solid fa-check-circle"></i><span id="toastMsg"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="admin.js"></script>
+</body>
+</html>
